@@ -64,7 +64,7 @@ body,
 .hud__par,
 .hud__progress {
   color: var(--mat-tick);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.45;
   white-space: nowrap;
 }
@@ -272,7 +272,7 @@ body,
 
 .chip i {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-style: normal;
   line-height: 1;
 }
