@@ -147,8 +147,8 @@ export function HingeBar({ controller }: { controller: Controller }) {
           );
         })}
       </div>
-      {playable && controller.folds === 0 && !controller.practice && (
-        <p className="dock__hint">Drag a panel to fold it, or tap Fold up.</p>
+      {playable && controller.folds === 0 && (
+        <p className="dock__hint">Match the outline. Pick a numbered hinge, then tap an available fold button.</p>
       )}
       <div className="dock__fold">
         <button

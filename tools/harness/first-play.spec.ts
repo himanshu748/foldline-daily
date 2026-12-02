@@ -76,6 +76,24 @@ test('keyboard help, first score, private fold replay, and practice at phone wid
   expect(errors).toEqual([]);
 });
 
+test('the phone controls explain the goal and clear the hint after the first fold', async ({ page }) => {
+  await page.route('**/api/init', async (route) => {
+    const response = await route.fetch();
+    const init: InitResponse = await response.json();
+    await route.fulfill({ response, json: { ...init, startedAt: null, result: null } });
+  });
+  await page.goto('/src/client/game.html');
+  const hint = page.getByText('Match the outline. Pick a numbered hinge, then tap an available fold button.');
+  const dock = page.getByRole('group', { name: 'Fold controls' });
+  await expect(hint).toBeInViewport();
+  await dock.getByRole('button', { name: /^Hinge 2,/ }).click();
+  const up = dock.getByRole('button', { name: 'Fold hinge 2 up' });
+  const down = dock.getByRole('button', { name: 'Fold hinge 2 down' });
+  await (await up.isEnabled() ? up : down).click();
+  await expect(page.getByLabel('1 folds')).toBeVisible();
+  await expect(hint).toHaveCount(0);
+});
+
 test('the inline post names the Review action for returning keyboard and screen-reader players', async ({ page }) => {
   await page.route('**/api/init', route => route.fulfill({ json: {
     result: { folds: 5, par: 5, ms: 12500 },
