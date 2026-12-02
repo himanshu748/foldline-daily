@@ -24,6 +24,7 @@ const playLabel = el('playLabel');
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const info = parsePostWire(context.postData);
+const puzzleLabel = info && `Foldline ${info.kind === 'daily' ? `day ${info.day}` : 'community route'}, par ${info.puzzle.par}`;
 
 // The launch screen renders from postData alone; nothing here waits on the server.
 track('post_view');
@@ -33,7 +34,7 @@ if (info) {
   summaryEl.textContent = puzzleHook(info.puzzle, info.author).replaceAll(' · ', ', ');
   launch.setAttribute(
     'aria-label',
-    `Play Foldline ${info.kind === 'daily' ? `day ${info.day}` : 'community route'}, par ${info.puzzle.par}`
+    `Play ${puzzleLabel}`
   );
   for (let day = 0; day < 7; day++) {
     const pip = document.createElement('i');
@@ -111,6 +112,7 @@ void api
         init.streak.current > 1 ? `, ${init.streak.current}-day streak` : '';
       summaryEl.append(bold, document.createTextNode(`, ${formatTime(init.result.ms)}${streak}`));
       playLabel.textContent = 'Review';
+      launch.setAttribute('aria-label', puzzleLabel ? `Review ${puzzleLabel}` : 'Review Foldline result');
     } else if (info && init.streak.current > 1) {
       summaryEl.textContent = `${puzzleHook(info.puzzle, info.author).replaceAll(' · ', ', ')}, ${init.streak.current}-day streak`;
     }

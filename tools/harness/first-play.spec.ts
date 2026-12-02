@@ -76,6 +76,17 @@ test('keyboard help, first score, private fold replay, and practice at phone wid
   expect(errors).toEqual([]);
 });
 
+test('the inline post names the Review action for returning keyboard and screen-reader players', async ({ page }) => {
+  await page.route('**/api/init', route => route.fulfill({ json: {
+    result: { folds: 5, par: 5, ms: 12500 },
+    streak: { current: 1 },
+  } }));
+  await page.goto('/src/client/splash.html');
+  const review = page.getByRole('button', { name: 'Review Foldline day 1, par 5' });
+  await expect(review).toContainText('Review');
+  await expect(review).toContainText('Solved in 5 (par 5)');
+});
+
 test('a saved solve stays visible when the leaderboard comparison is unavailable', async ({ page }) => {
   await page.route('**/api/init', async (route) => {
     const response = await route.fetch();
