@@ -1,5 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { canRunAsUser, navigateTo, showLoginPrompt, showToast } from '@devvit/web/client';
+import { addDays, weekdayIndex } from '../../shared/dates';
+import { TIERS, WEEKDAY_NAMES } from '../../shared/difficulty';
 import { bucketFor, DIST_BUCKETS, formatTime, resultNote } from '../../shared/score';
 import { paperColor } from '../../shared/theme';
 import { ApiFailure, api } from '../lib/api';
@@ -35,9 +37,11 @@ function Countdown({ controller }: { controller: Controller }) {
   const minutes = Math.floor((total % 3600) / 60);
   const seconds = total % 60;
   const pad = (value: number) => String(value).padStart(2, '0');
+  const nextTier = weekdayIndex(addDays(init.today, 1));
   return (
     <p className="card__count">
-      Next puzzle in{' '}
+      Up next: {WEEKDAY_NAMES[nextTier]}’s {nextTier === 6 ? 'weekly challenge' : `puzzle (standard tier: ${TIERS[nextTier]?.panels} panels)`}.
+      {' '}Unlocks in{' '}
       <span className="num">
         {hours}:{pad(minutes)}:{pad(seconds)}
       </span>
