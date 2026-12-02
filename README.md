@@ -1,5 +1,9 @@
 # Foldline Daily
 
+A paper-folding puzzle inside a Reddit post.
+[Open the submitted Reddit post](https://www.reddit.com/r/FoldlineDaily/comments/1y1uv2a/).
+[Judge proof and limits](PROOF.md).
+
 **How few folds does it take to fit today's silhouette?**
 
 <img src="docs/preview.jpg" width="600" alt="Foldline Daily showing the paper strip, target silhouette, and fold controls">
