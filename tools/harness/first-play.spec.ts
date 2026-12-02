@@ -43,6 +43,10 @@ test('keyboard help, first score, private fold replay, and practice at phone wid
   await helpButton.evaluate((button) => (button as HTMLElement).focus());
   await expect(resultHeading).toBeFocused();
   await expect(result.getByRole('region', { name: 'Leaderboard' }).getByText('harness (you)')).toBeVisible();
+  const teaser = result.getByText(/Up next: Friday’s puzzle \(standard tier: 5 panels\)\. Unlocks in/);
+  await expect(teaser).toBeVisible();
+  if (process.env.FOLDLINE_TEASER_SCREENSHOT)
+    await teaser.screenshot({ path: process.env.FOLDLINE_TEASER_SCREENSHOT });
 
   const shareGrid = await result.locator('.card__grid').innerText();
   await result.getByRole('button', { name: 'Replay your folds' }).click();
