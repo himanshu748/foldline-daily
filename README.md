@@ -1,7 +1,7 @@
 # Foldline Daily
 
 A paper-folding puzzle inside a Reddit post.
-[Open the submitted Reddit post](https://www.reddit.com/r/FoldlineDaily/comments/1y1uv2a/).
+[Open the current judge post](https://www.reddit.com/r/FoldlineDaily/comments/1yd3ea8/day_15_six_panels_three_corners_par_7/).
 [Judge proof and limits](PROOF.md).
 
 **How few folds does it take to fit today's silhouette?**
@@ -11,14 +11,14 @@ A paper-folding puzzle inside a Reddit post.
 Foldline Daily is a paper-folding puzzle inside a Reddit post. Each day brings a new
 shape. Fewest folds wins, with time breaking ties.
 
-[Play on Reddit](https://www.reddit.com/r/FoldlineDaily/comments/1y1uv2a/day_1_six_panels_two_corners_par_7/) ·
-[58.5-second demo](https://youtu.be/WoT1h9iPjf4) · [Devpost](https://devpost.com/software/foldline-daily)
+[Play the current puzzle](https://www.reddit.com/r/FoldlineDaily/comments/1yd3ea8/day_15_six_panels_three_corners_par_7/) ·
+[Live Reddit evidence](https://youtu.be/bgD9FaX4cG0) · [Devpost](https://devpost.com/software/foldline-daily)
 
-The demo shows a complete five-fold solve at par and a private replay. The on-screen label identifies the local harness and its simulated Devvit endpoints throughout.
+Latest live evidence: the Day 15 server recorded both owner test accounts on one leaderboard, while archived leaderboards record `mumtio` — a username outside those owner accounts — on five days. The Day 15 inputs were scripted owner-test submissions, so they verify server behavior rather than human performance; the scan does not show how the outside username played. Exact evidence and caveats are in [PROOF.md](PROOF.md).
 
 ## How to play
 
-1. [Open a puzzle on Reddit](https://www.reddit.com/r/FoldlineDaily/comments/1y1uv2a/day_1_six_panels_two_corners_par_7/) and look for the outline on the mat.
+1. [Open the current puzzle](https://www.reddit.com/r/FoldlineDaily/comments/1yd3ea8/day_15_six_panels_three_corners_par_7/) and look for the outline on the mat.
 2. Drag a panel to fold its hinge by 90°, or select a numbered hinge and tap **Fold up** or **Fold down**. On a keyboard, use the number keys and arrows.
 3. Match the outline in as few folds as you can. Undo costs a fold. Your first solve on the daily board counts, and you can practice afterward.
 
