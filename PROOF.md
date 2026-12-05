@@ -1,17 +1,1 @@
-# Judge proof
 
-A paper-folding puzzle inside a Reddit post.
-
-[Open the submitted Reddit post](https://www.reddit.com/r/FoldlineDaily/comments/1y1uv2a/).
-
-| Claim | Evidence | How to verify |
-| --- | --- | --- |
-| Judges can open the installed game and replay a local solve. | [Open evidence](docs/DEVPOST.md) | Inspect the submitted Reddit post and [58.5-second local harness video](https://youtu.be/WoT1h9iPjf4). |
-
-**Limits.** The video is not a full live Reddit run. A fresh-account solve and on-platform moderation checks remain open.
-
-## Owner test accounts
-
-On December 2, 2026, at 390px, `u/jhahimanshu653` opened the [Day 1 board](docs/evidence/owner-primary-390.png). In a separate signed-in Chrome profile, `u/Sad-Magazine9819` opened an [existing Day 1 result](docs/evidence/owner-secondary-390.png) showing seven folds (par seven) and “1st of 2 so far.” This verifies that the live result displayed a two-entry comparison, not that both owner accounts submitted those entries in this check. No new solve or comment was submitted.
-
-On December 3, 2026 UTC, the public Day 1 post was checked again at 390px in a normal cloud browser. The signed-in `u/Sad-Magazine9819` receipt shows the existing seven-fold result, “Right on par,” “1st of 2 so far,” and the comparison distribution: [signed-in result](docs/evidence/live-day-1-signed-in-result-390.png). In a signed-out session, the same public puzzle was then played through the real post and solved in seven folds without commenting or voting. The [signed-out result](docs/evidence/live-day-1-signed-out-solve-390.png) shows “Right on par,” the seven-square spoiler-free comment preview, and the prompt “Log in to comment this result, keep your streak, and join the leaderboard.” The live leaderboard visible to that session had two entries: `Sad-Magazine9819` in seven folds and `mumtio` in nine folds. This verifies signed-out play through the result/sign-in prompt and a populated leaderboard; the signed-in receipt is still an owner test account, not an independent fresh-player submission.
