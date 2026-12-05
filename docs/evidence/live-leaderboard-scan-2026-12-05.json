@@ -1,0 +1,146 @@
+{
+  "capturedAt": "2026-12-05T14:55:00Z",
+  "method": "Read-only GET /api/leaderboard from the live archived Reddit post webviews in the signed-in cloud browser. Rows are ordered as returned by the server; no votes, comments, posts, or solves were submitted during this scan.",
+  "ownerTestAccounts": [
+    "jhahimanshu653",
+    "Sad-Magazine9819"
+  ],
+  "leaderboards": [
+    {
+      "day": 15,
+      "status": 200,
+      "total": 2,
+      "rows": [
+        [
+          "jhahimanshu653",
+          7,
+          1
+        ],
+        [
+          "Sad-Magazine9819",
+          7,
+          2
+        ]
+      ]
+    },
+    {
+      "day": 14,
+      "status": 200,
+      "total": 0,
+      "rows": []
+    },
+    {
+      "day": 13,
+      "status": 200,
+      "total": 0,
+      "rows": []
+    },
+    {
+      "day": 12,
+      "status": 200,
+      "total": 0,
+      "rows": []
+    },
+    {
+      "day": 11,
+      "status": 200,
+      "total": 1,
+      "rows": [
+        [
+          "mumtio",
+          3,
+          1
+        ]
+      ]
+    },
+    {
+      "day": 10,
+      "status": 200,
+      "total": 1,
+      "rows": [
+        [
+          "mumtio",
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "day": 9,
+      "status": 200,
+      "total": 0,
+      "rows": []
+    },
+    {
+      "day": 8,
+      "status": 200,
+      "total": 0,
+      "rows": []
+    },
+    {
+      "day": 7,
+      "status": 200,
+      "total": 1,
+      "rows": [
+        [
+          "mumtio",
+          6,
+          1
+        ]
+      ]
+    },
+    {
+      "day": 6,
+      "status": 200,
+      "total": 1,
+      "rows": [
+        [
+          "mumtio",
+          5,
+          1
+        ]
+      ]
+    },
+    {
+      "day": 5,
+      "status": 200,
+      "total": 0,
+      "rows": []
+    },
+    {
+      "day": 4,
+      "status": 200,
+      "total": 0,
+      "rows": []
+    },
+    {
+      "day": 3,
+      "status": 200,
+      "total": 0,
+      "rows": []
+    },
+    {
+      "day": 2,
+      "status": 200,
+      "total": 0,
+      "rows": []
+    },
+    {
+      "day": 1,
+      "status": 200,
+      "total": 2,
+      "rows": [
+        [
+          "Sad-Magazine9819",
+          7,
+          1
+        ],
+        [
+          "mumtio",
+          9,
+          2
+        ]
+      ]
+    }
+  ]
+}
