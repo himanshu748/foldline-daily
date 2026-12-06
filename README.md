@@ -1,7 +1,13 @@
 # Foldline Daily
 
 A paper-folding puzzle inside a Reddit post.
-[Open the current judge post](https://www.reddit.com/r/FoldlineDaily/comments/1yd3ea8/day_15_six_panels_three_corners_par_7/).
+
+**Ported game:** Foldline Daily is a port of Himanshu's own WebXR game
+[Foldline](https://foldline-meta-start-2026.vercel.app/), entered for Best Ported Daily Game.
+The puzzle engine comes from the original; the daily format and everything Reddit-side were
+built for this version ([what was ported](#ported-from-foldline)).
+
+[Open the current judge post](https://www.reddit.com/r/FoldlineDaily/comments/1ydvy0g/day_16_seven_panels_four_corners_par_9/).
 [Judge proof and limits](PROOF.md).
 
 **How few folds does it take to fit today's silhouette?**
@@ -11,20 +17,22 @@ A paper-folding puzzle inside a Reddit post.
 Foldline Daily is a paper-folding puzzle inside a Reddit post. Each day brings a new
 shape. Fewest folds wins, with time breaking ties.
 
-[Play the current puzzle](https://www.reddit.com/r/FoldlineDaily/comments/1yd3ea8/day_15_six_panels_three_corners_par_7/) ·
+[Play the current puzzle](https://www.reddit.com/r/FoldlineDaily/comments/1ydvy0g/day_16_seven_panels_four_corners_par_9/) ·
 [Live Reddit evidence](https://youtu.be/bgD9FaX4cG0) · [Devpost](https://devpost.com/software/foldline-daily)
-
-Latest live evidence: the Day 15 server recorded both owner test accounts on one leaderboard, while archived leaderboards record `mumtio` — a username outside those owner accounts — on five days. The Day 15 inputs were scripted owner-test submissions, so they verify server behavior rather than human performance; the scan does not show how the outside username played. Exact evidence and caveats are in [PROOF.md](PROOF.md).
 
 ## How to play
 
-1. [Open the current puzzle](https://www.reddit.com/r/FoldlineDaily/comments/1yd3ea8/day_15_six_panels_three_corners_par_7/) and look for the outline on the mat.
+1. [Open the current puzzle](https://www.reddit.com/r/FoldlineDaily/comments/1ydvy0g/day_16_seven_panels_four_corners_par_9/) and look for the outline on the mat.
 2. Drag a panel to fold its hinge by 90°, or select a numbered hinge and tap **Fold up** or **Fold down**. On a keyboard, use the number keys and arrows.
 3. Match the outline in as few folds as you can. Undo costs a fold. Your first solve on the daily board counts, and you can practice afterward.
 
 Check your result against par, replay your folds privately, try the leaderboard, or share a spoiler-free grid.
 Refreshing the same tab keeps your unfinished folds and timer.
 After solving, you can build a Community Route for other players.
+
+## Judge notes
+
+Latest live evidence: the Day 15 server recorded both owner test accounts on one leaderboard, while archived leaderboards record `mumtio` — a username outside those owner accounts — on five days. The Day 15 inputs were scripted owner-test submissions, so they verify server behavior rather than human performance; the scan does not show how the outside username played. Exact evidence and caveats are in [PROOF.md](PROOF.md).
 
 ## How it uses Devvit
 
