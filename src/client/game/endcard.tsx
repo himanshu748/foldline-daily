@@ -62,6 +62,7 @@ export function EndCard({ controller }: { controller: Controller }) {
   const [replayOpen, setReplayOpen] = useState(false);
   const [routeChoice, setRouteDone] = useState<boolean | null>(null);
   const share = shareChoice ?? (init?.shared ? 'already' : 'idle');
+  const [copyText, setCopyText] = useState('');
   const joined = joinedChoice ?? init?.subscribed ?? false;
   const flairOptIn = flairChoice ?? init?.flair.optedIn ?? false;
   const routeDone = routeChoice ?? init?.routes.submitted ?? false;
@@ -103,6 +104,11 @@ export function EndCard({ controller }: { controller: Controller }) {
     setShare('posting');
     try {
       const response = await api.share();
+      if (response.status === 'copy') {
+        setCopyText(response.text);
+        setShare('idle');
+        return;
+      }
       setShare(response.status === 'already' ? 'already' : 'posted');
       showToast(response.asUser ? 'Your result was posted as a comment.' : 'Posted by the app account on your behalf.');
     } catch (error) {
@@ -238,6 +244,12 @@ export function EndCard({ controller }: { controller: Controller }) {
                       ? 'Comment failed. Try again'
                       : 'Comment your result'}
             </button>
+          )}
+          {copyText && (
+            <label className="card__note">
+              No results comment is available. Copy your result instead.
+              <textarea readOnly aria-label="Shareable result text" value={copyText} onFocus={(event) => event.currentTarget.select()} />
+            </label>
           )}
         </div>
 

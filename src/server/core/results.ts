@@ -105,7 +105,7 @@ export interface CompleteInput {
 /**
  * Scores a finished attempt. The fold list is replayed with the same engine the
  * client uses, the fold count is the server's own, and the first completion per
- * player wins an HSETNX; every later one is practice.
+ * player is recorded with its rankings; every later one is practice.
  */
 export async function completeAttempt(input: CompleteInput, body: unknown): Promise<CompleteResponse> {
   const { info, board, player, today, now, config } = input;
@@ -134,17 +134,12 @@ export async function completeAttempt(input: CompleteInput, body: unknown): Prom
 
   const skips = await loadSkips();
   const practiceOnly = info.kind === 'daily' && skips.has(info.date);
-  const won =
-    !practiceOnly && (await redis.hSetNX(K.result(board), player.id, packResult(attempt))) === 1;
+  const won = !practiceOnly && await saveRankedResult(board, player, attempt, info.puzzle.par);
 
   if (won) {
-    await Promise.all([
-      redis.zAdd(K.lb(board), { member: player.name, score: encodeScore(folds, ms) }),
-      redis.hIncrBy(K.dist(board), String(bucketFor(folds, info.puzzle.par)), 1),
-      countEvent(today, 'attempt_complete').catch((error: unknown) =>
-        console.warn('Solve analytics could not be recorded:', error)
-      ),
-    ]);
+    await countEvent(today, 'attempt_complete').catch((error: unknown) =>
+      console.warn('Solve analytics could not be recorded:', error)
+    );
   }
 
   let streakExtended = false;
@@ -182,6 +177,33 @@ export async function completeAttempt(input: CompleteInput, body: unknown): Prom
   };
   if (!won) response.reason = practiceOnly ? 'skipped' : 'practice';
   return response;
+}
+
+async function saveRankedResult(board: string, player: Player, attempt: StoredResult, par: number): Promise<boolean> {
+  const resultKey = K.result(board);
+  const lock = `${resultKey}:saved:${player.id}`;
+  for (let retry = 0; retry < 8; retry++) {
+    const tx = await redis.watch(lock);
+    let state: 'watch' | 'multi' | 'done' = 'watch';
+    try {
+      if ((await redis.hGet(resultKey, player.id)) !== undefined) return false;
+      await tx.multi();
+      state = 'multi';
+      await tx.set(lock, '1', { expiration: new Date(Date.now() + 60_000) });
+      await tx.hSet(resultKey, { [player.id]: packResult(attempt) });
+      await tx.zAdd(K.lb(board), { member: player.name, score: encodeScore(attempt.folds, attempt.ms) });
+      await tx.hIncrBy(K.dist(board), String(bucketFor(attempt.folds, par)), 1);
+      const replies = await tx.exec();
+      state = 'done';
+      if (!replies?.length) continue;
+      if (replies.length !== 4) throw new Error('Incomplete result transaction');
+      return true;
+    } finally {
+      if (state === 'watch') await tx.unwatch();
+      if (state === 'multi') await tx.discard().catch(() => undefined);
+    }
+  }
+  throw new ApiError(409, 'busy', 'The leaderboard is busy. Try saving again.');
 }
 
 async function avatarsFor(names: string[]): Promise<Map<string, string>> {

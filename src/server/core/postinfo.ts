@@ -95,12 +95,18 @@ const THREAD_TEXT =
 
 /**
  * The stickied app comment that shared results reply to (the pattern Reddit
- * requires for score comments). Returns null if it cannot be created; callers
- * then fall back to a top-level comment.
+ * requires for score comments). Returns null when there is no confirmed sticky.
  */
 export async function ensureThread(postId: PostId): Promise<`t1_${string}` | null> {
   const existing = await redis.hGet(K.threads, postId);
-  if (existing?.startsWith('t1_')) return existing as `t1_${string}`;
+  if (existing?.startsWith('t1_')) {
+    try {
+      const comment = await reddit.getCommentById(existing as `t1_${string}`);
+      return comment.stickied && comment.parentId === postId && !comment.removed ? comment.id : null;
+    } catch {
+      return null;
+    }
+  }
   if (existing) return null;
   if ((await redis.hSetNX(K.threads, postId, 'pending')) !== 1) return null;
   let comment: Awaited<ReturnType<typeof reddit.submitComment>>;
@@ -113,8 +119,10 @@ export async function ensureThread(postId: PostId): Promise<`t1_${string}` | nul
   }
   try {
     await comment.distinguish(true);
+    if (!comment.stickied) return null;
   } catch (error) {
     console.warn('Results thread could not be stickied:', error);
+    return null;
   }
   try {
     await redis.hSet(K.threads, { [postId]: comment.id });
