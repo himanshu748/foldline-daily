@@ -247,7 +247,7 @@ export function EndCard({ controller }: { controller: Controller }) {
           )}
           {copyText && (
             <div className="card__copy">
-              <p className="card__note" role="status">Couldn’t post your comment. Copy your result instead.</p>
+              <p className="card__note" role="status">Copy your result to share it.</p>
               <textarea readOnly aria-label="Shareable result text" value={copyText} rows={3} onFocus={(event) => event.currentTarget.select()} />
             </div>
           )}

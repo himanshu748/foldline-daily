@@ -105,7 +105,7 @@ test('a result that cannot be posted is available to copy', async ({ page }) => 
   await solveFixture(page);
   const comment = page.getByRole('button', { name: 'Comment your result' });
   await comment.click();
-  await expect(page.getByText('Couldn’t post your comment. Copy your result instead.')).toBeVisible();
+  await expect(page.getByText('Copy your result to share it.')).toBeVisible();
   await expect(comment).toHaveCount(0);
   const copy = page.getByRole('textbox', { name: 'Shareable result text' });
   await expect(copy).toHaveValue(text);
