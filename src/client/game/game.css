@@ -446,6 +446,22 @@ body,
   margin: 0;
 }
 
+.card__copy {
+  display: grid;
+  gap: 6px;
+}
+
+.card__copy textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  color: var(--ink);
+  background: transparent;
+  font: inherit;
+}
+
 .solve-replay {
   display: grid;
   gap: 8px;

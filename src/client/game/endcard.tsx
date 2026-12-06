@@ -12,7 +12,7 @@ import { SolveReplay } from './solve-replay';
 
 const RouteEditor = lazy(() => import('../editor/route-editor').then((mod) => ({ default: mod.RouteEditor })));
 
-type ShareState = 'idle' | 'posting' | 'posted' | 'already' | 'failed' | 'unconfirmed';
+type ShareState = 'idle' | 'posting' | 'posted' | 'already' | 'failed' | 'unconfirmed' | 'copy';
 
 function Countdown({ controller }: { controller: Controller }) {
   const init = controller.init;
@@ -106,7 +106,7 @@ export function EndCard({ controller }: { controller: Controller }) {
       const response = await api.share();
       if (response.status === 'copy') {
         setCopyText(response.text);
-        setShare('idle');
+        setShare('copy');
         return;
       }
       setShare(response.status === 'already' ? 'already' : 'posted');
@@ -228,7 +228,7 @@ export function EndCard({ controller }: { controller: Controller }) {
               </button>
             </p>
           )}
-          {init && init.user.loggedIn && storedServerSide && (
+          {init && init.user.loggedIn && storedServerSide && share !== 'copy' && (
             <button
               className="btn btn--primary"
               onClick={() => void onShare()}
@@ -246,10 +246,10 @@ export function EndCard({ controller }: { controller: Controller }) {
             </button>
           )}
           {copyText && (
-            <label className="card__note">
-              No results comment is available. Copy your result instead.
-              <textarea readOnly aria-label="Shareable result text" value={copyText} onFocus={(event) => event.currentTarget.select()} />
-            </label>
+            <div className="card__copy">
+              <p className="card__note" role="status">Couldn’t post your comment. Copy your result instead.</p>
+              <textarea readOnly aria-label="Shareable result text" value={copyText} rows={3} onFocus={(event) => event.currentTarget.select()} />
+            </div>
           )}
         </div>
 
