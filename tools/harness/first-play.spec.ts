@@ -98,6 +98,21 @@ test('the phone controls explain the goal and clear the hint after the first fol
   await expect(hint).toHaveCount(0);
 });
 
+test('a result that cannot be posted is available to copy', async ({ page }) => {
+  const text = 'Foldline Day 1 · 5 folds · 0:06\n🟦🟦🟦🟦🟦';
+  await page.route('**/api/share', route => route.fulfill({ json: { type: 'share', status: 'copy', text } }));
+  await page.goto('/src/client/game.html');
+  await solveFixture(page);
+  const comment = page.getByRole('button', { name: 'Comment your result' });
+  await comment.click();
+  await expect(page.getByText('Copy your result to share it.')).toBeVisible();
+  await expect(comment).toHaveCount(0);
+  const copy = page.getByRole('textbox', { name: 'Shareable result text' });
+  await expect(copy).toHaveValue(text);
+  await copy.focus();
+  await expect.poll(() => copy.evaluate((node: HTMLTextAreaElement) => node.selectionEnd - node.selectionStart)).toBe(text.length);
+});
+
 test('the inline post names the Review action for returning keyboard and screen-reader players', async ({ page }) => {
   await page.route('**/api/init', route => route.fulfill({ json: {
     result: { folds: 5, par: 5, ms: 12500 },

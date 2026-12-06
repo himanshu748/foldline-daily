@@ -54,6 +54,12 @@ async function todaysPost(now = NOW) {
   return { postId: outcome.postId, info, board: boardFor(info, outcome.postId) };
 }
 
+function confirmedSticky(postId: `t3_${string}`) {
+  return vi.spyOn(reddit, 'getCommentById').mockResolvedValue({
+    id: 't1_thread', parentId: postId, stickied: true, removed: false,
+  } as unknown as Awaited<ReturnType<typeof reddit.getCommentById>>);
+}
+
 const complete = (
   info: PostInfo,
   board: string,
@@ -229,6 +235,7 @@ describe('daily post job', () => {
     const postId = 't3_thread';
     const original = vi.spyOn(reddit, 'submitComment').mockResolvedValue({
       id: 't1_first',
+      stickied: true,
       distinguish: async () => {},
     } as unknown as Awaited<ReturnType<typeof reddit.submitComment>>);
     const save = vi.spyOn(redis, 'hSet').mockRejectedValueOnce(new Error('receipt write failed'));
@@ -256,12 +263,49 @@ describe('daily post job', () => {
 });
 
 describe('scored attempts', () => {
+  test('a projection queue failure leaves no result or ranking and can be retried', async () => {
+    const { info, board } = await todaysPost();
+    const tx = await redis.watch('test-result-transaction');
+    const projection = vi.spyOn(tx, 'zAdd').mockRejectedValueOnce(new Error('projection unavailable'));
+    const watch = vi.spyOn(redis, 'watch').mockResolvedValueOnce(tx);
+    try {
+      await expect(complete(info, board, alice, solution(info))).rejects.toThrow('projection unavailable');
+      expect(projection).toHaveBeenCalledOnce();
+      expect(await loadResult(board, alice.id)).toBeNull();
+      expect(await redis.zCard(K.lb(board))).toBe(0);
+      expect(await redis.hGetAll(K.dist(board))).toEqual({});
+    } finally {
+      watch.mockRestore();
+      projection.mockRestore();
+    }
+    expect(await complete(info, board, alice, solution(info))).toMatchObject({ scored: true, field: { total: 1 } });
+    expect(await redis.hGetAll(K.dist(board))).toEqual({ '0': '1' });
+  });
+
   test('one scored attempt under 50 concurrent completions by one player', async () => {
     const { info, board } = await todaysPost();
     await startAttempt(board, alice.id, NOW - 30_000);
+    const watch = redis.watch.bind(redis);
+    let firstCommit: Promise<unknown> | undefined;
+    // The installed RedisMock queues commands but does not enforce WATCH at EXEC.
+    const mock = vi.spyOn(redis, 'watch').mockImplementation(async (...keys) => {
+      const tx = await watch(...keys);
+      const exec = tx.exec.bind(tx);
+      tx.exec = async () => {
+        if (firstCommit) {
+          await firstCommit;
+          await tx.discard();
+          return [];
+        }
+        const replies = exec();
+        firstCommit = replies;
+        return replies;
+      };
+      return tx;
+    });
     const responses = await Promise.all(
       Array.from({ length: 50 }, () => complete(info, board, alice, solution(info)))
-    );
+    ).finally(() => mock.mockRestore());
     expect(responses.filter((response) => response.scored)).toHaveLength(1);
     expect(responses.filter((response) => response.reason === 'practice')).toHaveLength(49);
     expect(await redis.zCard(K.lb(board))).toBe(1);
@@ -799,15 +843,18 @@ describe('flair, sharing and tracking', () => {
 
     await startAttempt(board, alice.id, NOW - 42_000);
     await complete(info, board, alice, slowSolution(info));
+    await redis.hSet(K.threads, { [postId]: 't1_thread' });
+    const sticky = confirmedSticky(postId);
     const edit = vi.fn().mockResolvedValue(undefined);
     const submit = vi
       .spyOn(reddit, 'submitComment')
       .mockResolvedValue({ id: 't1_shared', authorName: 'foldline-app', edit } as unknown as Awaited<
         ReturnType<typeof reddit.submitComment>
       >);
-    const shared = await shareResult(info, postId, board, alice, TODAY);
+    const shared = await shareResult(info, postId, board, alice, TODAY).finally(() => sticky.mockRestore());
     expect(shared).toEqual({ type: 'share', status: 'posted', asUser: false });
     const sent = submit.mock.calls.at(-1)![0];
+    expect(sent.id).toBe('t1_thread');
     expect(sent.runAs).toBe('USER');
     const sentText = 'text' in sent ? sent.text : '';
     const [headline, grid] = sentText.split('  \n');
@@ -824,16 +871,19 @@ describe('flair, sharing and tracking', () => {
     expect((await redis.hGetAll(K.funnel(TODAY))).share_comment).toBe('1');
   });
 
-  test('a failed share can be retried', async () => {
+  test('a failed sticky returns text and never posts a top-level score', async () => {
     const { info, board, postId } = await todaysPost();
     await complete(info, board, alice, solution(info));
-    const submit = vi.spyOn(reddit, 'submitComment').mockRejectedValue(new Error('nope'));
-    const failed = await shareResult(info, postId, board, alice, TODAY).catch((e: unknown) => e);
-    expect((failed as ApiError).code).toBe('share-failed');
-    submit.mockResolvedValue({ id: 't1_ok', authorName: 'alice' } as unknown as Awaited<
+    await redis.hDel(K.threads, [postId]);
+    const distinguish = vi.fn().mockRejectedValue(new Error('sticky denied'));
+    const submit = vi.spyOn(reddit, 'submitComment').mockResolvedValue({ id: 't1_ok', distinguish } as unknown as Awaited<
       ReturnType<typeof reddit.submitComment>
     >);
-    expect(await shareResult(info, postId, board, alice, TODAY)).toMatchObject({ status: 'posted', asUser: true });
+    expect(await shareResult(info, postId, board, alice, TODAY)).toMatchObject({ status: 'copy', text: expect.stringContaining('Foldline Day 3') });
+    expect(await shareResult(info, postId, board, alice, TODAY)).toMatchObject({ status: 'copy' });
+    expect(await redis.hGet(K.threads, postId)).toBe('pending');
+    expect(distinguish).toHaveBeenCalledWith(true);
+    expect(submit).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: postId }));
   });
 
   test('track() forwards to Journeys and counts each funnel step once per player per day', async ({ mocks }) => {
@@ -883,6 +933,7 @@ describe('flair, sharing and tracking', () => {
     const { info, board, postId } = await todaysPost();
     await complete(info, board, alice, solution(info));
     await redis.hSet(K.threads, { [postId]: 't1_thread' });
+    const sticky = confirmedSticky(postId);
     const submit = vi.spyOn(reddit, 'submitComment').mockResolvedValue({
       id: 't1_shared', authorName: 'alice',
     } as unknown as Awaited<ReturnType<typeof reddit.submitComment>>);
@@ -898,6 +949,7 @@ describe('flair, sharing and tracking', () => {
       warn.mockRestore();
       counter.mockRestore();
       submit.mockRestore();
+      sticky.mockRestore();
     }
   });
 
@@ -905,6 +957,7 @@ describe('flair, sharing and tracking', () => {
     const { info, board, postId } = await todaysPost();
     await complete(info, board, alice, solution(info));
     await redis.hSet(K.threads, { [postId]: 't1_thread' });
+    const sticky = confirmedSticky(postId);
     const submit = vi.spyOn(reddit, 'submitComment').mockResolvedValue({
       id: 't1_shared', authorName: 'alice',
     } as unknown as Awaited<ReturnType<typeof reddit.submitComment>>);
@@ -920,6 +973,7 @@ describe('flair, sharing and tracking', () => {
       warn.mockRestore();
       save.mockRestore();
       submit.mockRestore();
+      sticky.mockRestore();
     }
   });
 

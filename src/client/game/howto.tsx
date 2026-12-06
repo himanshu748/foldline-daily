@@ -1,3 +1,4 @@
+import { navigateTo } from '@devvit/web/client';
 import { ModalSheet } from './modal-sheet';
 
 interface HowToProps {
@@ -41,6 +42,9 @@ export function HowTo({ par, onClose }: HowToProps) {
         <div className="card__actions">
           <button className="btn btn--primary" onClick={onClose}>
             Start folding
+          </button>
+          <button className="btn" type="button" onClick={() => navigateTo('https://www.reddit.com/message/compose/?to=r%2FFoldlineDaily')}>
+            Report an issue
           </button>
         </div>
         <p className="card__muted howto__keys">

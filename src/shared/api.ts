@@ -107,12 +107,9 @@ export interface LeaderboardResponse {
   me: LeaderboardRow | null;
 }
 
-export interface ShareResponse {
-  type: 'share';
-  status: 'posted' | 'already';
-  /** False when the platform posted from the app account instead of the player's. */
-  asUser: boolean;
-}
+export type ShareResponse =
+  | { type: 'share'; status: 'posted' | 'already'; asUser: boolean }
+  | { type: 'share'; status: 'copy'; text: string };
 
 export interface SubscribeResponse {
   type: 'subscribe';

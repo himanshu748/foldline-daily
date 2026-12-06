@@ -12,7 +12,7 @@ import { SolveReplay } from './solve-replay';
 
 const RouteEditor = lazy(() => import('../editor/route-editor').then((mod) => ({ default: mod.RouteEditor })));
 
-type ShareState = 'idle' | 'posting' | 'posted' | 'already' | 'failed' | 'unconfirmed';
+type ShareState = 'idle' | 'posting' | 'posted' | 'already' | 'failed' | 'unconfirmed' | 'copy';
 
 function Countdown({ controller }: { controller: Controller }) {
   const init = controller.init;
@@ -62,6 +62,7 @@ export function EndCard({ controller }: { controller: Controller }) {
   const [replayOpen, setReplayOpen] = useState(false);
   const [routeChoice, setRouteDone] = useState<boolean | null>(null);
   const share = shareChoice ?? (init?.shared ? 'already' : 'idle');
+  const [copyText, setCopyText] = useState('');
   const joined = joinedChoice ?? init?.subscribed ?? false;
   const flairOptIn = flairChoice ?? init?.flair.optedIn ?? false;
   const routeDone = routeChoice ?? init?.routes.submitted ?? false;
@@ -103,6 +104,11 @@ export function EndCard({ controller }: { controller: Controller }) {
     setShare('posting');
     try {
       const response = await api.share();
+      if (response.status === 'copy') {
+        setCopyText(response.text);
+        setShare('copy');
+        return;
+      }
       setShare(response.status === 'already' ? 'already' : 'posted');
       showToast(response.asUser ? 'Your result was posted as a comment.' : 'Posted by the app account on your behalf.');
     } catch (error) {
@@ -222,7 +228,7 @@ export function EndCard({ controller }: { controller: Controller }) {
               </button>
             </p>
           )}
-          {init && init.user.loggedIn && storedServerSide && (
+          {init && init.user.loggedIn && storedServerSide && share !== 'copy' && (
             <button
               className="btn btn--primary"
               onClick={() => void onShare()}
@@ -238,6 +244,12 @@ export function EndCard({ controller }: { controller: Controller }) {
                       ? 'Comment failed. Try again'
                       : 'Comment your result'}
             </button>
+          )}
+          {copyText && (
+            <div className="card__copy">
+              <p className="card__note" role="status">Copy your result to share it.</p>
+              <textarea readOnly aria-label="Shareable result text" value={copyText} rows={3} onFocus={(event) => event.currentTarget.select()} />
+            </div>
           )}
         </div>
 
