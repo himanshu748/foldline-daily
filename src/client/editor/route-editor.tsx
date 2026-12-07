@@ -7,7 +7,7 @@ import { encodeAngles, encodeTurns } from '../../shared/puzzle';
 import { CREAM, INK } from '../../shared/theme';
 import { validatePuzzle, type ValidationReason } from '../../shared/validate';
 import { ApiFailure, api } from '../lib/api';
-import { drawGhost, drawStrip, fitPoses } from '../lib/draw2d';
+import { drawGhost, drawMat, drawStrip, fitPoses } from '../lib/draw2d';
 
 const REASON_TEXT: Record<ValidationReason, string> = {
   shape: 'The strip shape is invalid.',
@@ -81,21 +81,28 @@ export function RouteEditor({ onClose, onSubmitted }: EditorProps) {
     const canvas = canvasRef.current;
     const stage = canvas?.parentElement;
     if (!canvas || !stage) return;
-    const width = stage.clientWidth;
-    const height = stage.clientHeight;
-    if (width === 0 || height === 0) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const level = { turns };
-    const startFrames = calculateFrames(level, start).frames;
-    const goalFrames = calculateFrames(level, goal).frames;
-    const fit = fitPoses([startFrames, goalFrames], width, height, 18);
-    drawGhost(ctx, goalFrames, fit, INK);
-    drawStrip(ctx, startFrames, fit, { paper: '#CC79A7', back: CREAM, ink: INK });
+    const draw = () => {
+      const width = stage.clientWidth;
+      const height = stage.clientHeight;
+      if (width === 0 || height === 0) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawMat(ctx, width, height);
+      const level = { turns };
+      const startFrames = calculateFrames(level, start).frames;
+      const goalFrames = calculateFrames(level, goal).frames;
+      const fit = fitPoses([startFrames, goalFrames], width, height, 18);
+      drawGhost(ctx, goalFrames, fit, CREAM);
+      drawStrip(ctx, startFrames, fit, { paper: '#CC79A7', back: CREAM, ink: INK });
+    };
+    draw();
+    const observer = new ResizeObserver(draw);
+    observer.observe(stage);
+    return () => observer.disconnect();
   }, [turns, start, goal]);
 
   const setPanelsAndReset = (count: number) => {
@@ -178,6 +185,10 @@ export function RouteEditor({ onClose, onSubmitted }: EditorProps) {
           </p>
         </header>
 
+        <div className="editor__preview">
+          <canvas ref={canvasRef} aria-label="Preview: the coloured strip is the start, the light outline is the goal" />
+        </div>
+
         <div className="editor__group" role="group" aria-label="Number of panels">
           <span className="editor__label">Panels</span>
           <div className="seg">
@@ -197,17 +208,20 @@ export function RouteEditor({ onClose, onSubmitted }: EditorProps) {
           <span className="editor__label">Corners (S straight, L left, R right)</span>
           <div className="editor__turns">
             {turns.slice(0, -1).map((turn, index) => (
-              <div className="seg seg--small" key={index}>
-                {TURN_OPTIONS.map((option) => (
-                  <button
-                    key={option.value}
-                    aria-pressed={turn === option.value}
-                    aria-label={`Panel ${index + 1} turns ${option.name}`}
-                    onClick={() => setTurn(index, option.value)}
-                  >
-                    {option.label}
-                  </button>
-                ))}
+              <div className="editor__item" key={index}>
+                <span className="editor__idx num" aria-hidden="true">{index + 1}</span>
+                <div className="seg seg--small">
+                  {TURN_OPTIONS.map((option) => (
+                    <button
+                      key={option.value}
+                      aria-pressed={turn === option.value}
+                      aria-label={`Panel ${index + 1} turns ${option.name}`}
+                      onClick={() => setTurn(index, option.value)}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
               </div>
             ))}
           </div>
@@ -220,26 +234,25 @@ export function RouteEditor({ onClose, onSubmitted }: EditorProps) {
             </span>
             <div className="editor__turns">
               {hinges.map((index) => (
-                <div className="seg seg--small" key={index}>
-                  {ANGLE_OPTIONS.map((option) => (
-                    <button
-                      key={option.value}
-                      aria-pressed={(field === 'start' ? start : goal)[index] === option.value}
-                      aria-label={`${field} hinge ${index} ${option.name}`}
-                      onClick={() => setAngle(field, index, option.value)}
-                    >
-                      {option.label}
-                    </button>
-                  ))}
+                <div className="editor__item" key={index}>
+                  <span className="editor__idx num" aria-hidden="true">{index}</span>
+                  <div className="seg seg--small">
+                    {ANGLE_OPTIONS.map((option) => (
+                      <button
+                        key={option.value}
+                        aria-pressed={(field === 'start' ? start : goal)[index] === option.value}
+                        aria-label={`${field} hinge ${index} ${option.name}`}
+                        onClick={() => setAngle(field, index, option.value)}
+                      >
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               ))}
             </div>
           </div>
         ))}
-
-        <div className="editor__preview">
-          <canvas ref={canvasRef} aria-label="Preview: the coloured strip is the start, the grey outline is the goal" />
-        </div>
 
         <section className="routes" aria-label="This week's routes">
           <h3 className="board__title">

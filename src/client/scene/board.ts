@@ -28,6 +28,8 @@ export interface BoardOptions {
   reducedMotion: boolean;
   /** A committed fold (hinge index, new absolute angle). */
   onCommit: (index: number, angle: FoldAngle) => void;
+  /** A panel was tapped or grabbed, so the dock can highlight its hinge. */
+  onSelect?: (index: number) => void;
 }
 
 const THICKNESS = 0.024;
@@ -554,6 +556,7 @@ export class BoardScene {
     const hit = this.raycaster.intersectObjects(this.panels, false)[0];
     const index = hit?.object.userData.index as number | undefined;
     if (index === undefined || index < 1 || index >= this.committed.length) return;
+    this.options.onSelect?.(index);
 
     // The fold direction is whichever stop's on-screen motion matches the drag.
     const startAngle = this.committed[index]!;

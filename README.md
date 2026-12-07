@@ -1,66 +1,29 @@
 # Foldline Daily
 
-A paper-folding puzzle inside a Reddit post.
+How few folds does it take to fit today's silhouette? A 3D paper-folding puzzle inside a Reddit post—fewest folds wins.
 
-**Ported game:** Foldline Daily is a port of Himanshu's own WebXR game
-[Foldline](https://foldline-meta-start-2026.vercel.app/), entered for Best Ported Daily Game.
-The puzzle engine comes from the original; the daily format and everything Reddit-side were
-built for this version ([what was ported](#ported-from-foldline)).
+> **Ported game (Best Ported Daily Game):** Foldline Daily is a port of Himanshu's own WebXR game [Foldline](https://foldline-meta-start-2026.vercel.app/). The core folding geometry, solver, and docking engine come from the original; the daily generator, Three.js post view, mobile dock, Devvit server, leaderboards, and Community Routes were built for Reddit ([port history & boundary](#ported-from-foldline)).
 
-[Open the current judge post](https://www.reddit.com/r/FoldlineDaily/comments/1ydvy0g/day_16_seven_panels_four_corners_par_9/).
-[Judge proof and limits](PROOF.md).
-
-**How few folds does it take to fit today's silhouette?**
-
-<img src="docs/preview.jpg" width="600" alt="Foldline Daily showing the paper strip, target silhouette, and fold controls">
-
-Foldline Daily is a paper-folding puzzle inside a Reddit post. Each day brings a new
-shape. Fewest folds wins, with time breaking ties.
-
-[Play the current puzzle](https://www.reddit.com/r/FoldlineDaily/comments/1ydvy0g/day_16_seven_panels_four_corners_par_9/) ·
-[Live Reddit evidence](https://youtu.be/bgD9FaX4cG0) · [Devpost](https://devpost.com/software/foldline-daily)
-
-## How to play
-
-1. [Open the current puzzle](https://www.reddit.com/r/FoldlineDaily/comments/1ydvy0g/day_16_seven_panels_four_corners_par_9/) and look for the outline on the mat.
-2. Drag a panel to fold its hinge by 90°, or select a numbered hinge and tap **Fold up** or **Fold down**. On a keyboard, use the number keys and arrows.
-3. Match the outline in as few folds as you can. Undo costs a fold. Your first solve on the daily board counts, and you can practice afterward.
-
-Check your result against par, replay your folds privately, try the leaderboard, or share a spoiler-free grid.
-Refreshing the same tab keeps your unfinished folds and timer.
-After solving, you can build a Community Route for other players.
-
-## Judge notes
-
-Latest live evidence: the Day 15 server recorded both owner test accounts on one leaderboard, while archived leaderboards record `mumtio` — a username outside those owner accounts — on five days. The Day 15 inputs were scripted owner-test submissions, so they verify server behavior rather than human performance; the scan does not show how the outside username played. Exact evidence and caveats are in [PROOF.md](PROOF.md).
-
-## How it uses Devvit
-
-Devvit Web runs the puzzle in an Interactive Post. A scheduled task publishes the
-daily board, and the server replays moves before saving results in Redis. Reddit
-comments, votes, and flair support result sharing, Sunday Community Routes, and streaks.
-
-## Quickstart
-
-From a fresh clone with Node 24.18+:
-
-```sh
-npm ci && npm run harness -- --open /src/client/game.html
-```
-
-This opens the local puzzle with a simulated Reddit backend.
+[Play today's puzzle on Reddit](https://www.reddit.com/r/FoldlineDaily/comments/1ydvy0g/day_16_seven_panels_four_corners_par_9/) ·
 [Demo subreddit](https://www.reddit.com/r/FoldlineDaily/) ·
-[Devvit app listing](https://developers.reddit.com/apps/contrarian-daily) ·
-[Development](docs/development.md) · [Playtest](docs/playtest.md) ·
-[License](LICENSE)
+[Live Reddit capture](https://youtu.be/bgD9FaX4cG0) ·
+[Devpost](https://devpost.com/software/foldline-daily) ·
+[Devvit app listing](https://developers.reddit.com/apps/contrarian-daily)
 
-The game is Foldline Daily. The Devvit listing slug is `contrarian-daily`, the id Reddit assigned when the app was first uploaded. That slug cannot be renamed. Details are in [Development](docs/development.md#devvit-app-name).
+<img src="docs/devpost/thumbnail.png" width="640" alt="Foldline Daily showing the 3D folded paper strip, numbered hinges, and glowing target silhouette on the cutting mat">
+
+## How a round plays
+
+1. **Open today's post** on [r/FoldlineDaily](https://www.reddit.com/r/FoldlineDaily/comments/1ydvy0g/day_16_seven_panels_four_corners_par_9/) and tap **Play** to reveal today's 3D paper strip and target silhouette on the mat.
+2. **Fold hinges by 90°:** Drag any panel directly in 3D, click a numbered hinge badge on the paper, or select a hinge in the dock (or press keys `1`–`7` + `↑`/`↓`) to fold up or down.
+3. **Fit the silhouette in as few folds as you can.** Time breaks ties, and Undo costs a fold. Your first solve on the daily board counts—afterward you can replay your fold sequence privately, practice for free, compare against the subreddit's fold distribution and leaderboard, and copy or post a spoiler-free share grid.
+4. **Build Sunday's puzzle:** After solving, open the **Community Route** editor to design your own folding puzzle. The week's top-upvoted valid route becomes Sunday's daily board.
+
+Unfinished folds and your timer survive refreshing the same tab, and a clean 2D fallback keeps the puzzle playable if WebGL is unavailable.
 
 ## Ported from Foldline
 
-Foldline Daily ports the puzzle engine from the [original WebXR game](https://foldline-meta-start-2026.vercel.app/).
-The Reddit Game of the Day hackathon opened Nov 11, 2026. The dated history
-distinguishes the original game from the Reddit build.
+Foldline Daily ports the puzzle engine from Himanshu's [original WebXR game Foldline](https://foldline-meta-start-2026.vercel.app/). The Reddit Game of the Day hackathon opened Nov 11, 2026. The dated history below distinguishes the original game from the Reddit build:
 
 - **Sep 29, 2026:** original hinge geometry, fold states, solver, overlap check, and docking test.
 - **Oct 21, 2026:** original daily rotation and level set.
@@ -68,4 +31,21 @@ distinguishes the original game from the Reddit build.
 - **Nov 12, 2026:** an unpublished dependency-only patch to the original, with no gameplay changes.
 - **Nov 15, 2026:** ported the engine and tests, then built the daily generator, mobile controls, three.js view, Devvit server, scoring, Community Routes, and Reddit integrations.
 
-[Port details](docs/development.md#port-boundary)
+See [Port details](docs/development.md#port-boundary).
+
+## Try it locally
+
+Requires Node.js 24.18 or later:
+
+```sh
+npm ci && npm run harness -- --open /src/client/game.html
+```
+
+This opens the local puzzle with a simulated Reddit backend.
+
+## Under the hood
+
+- **Architecture:** Devvit Web Interactive Post with a lightweight Canvas inline launch card (`splash.html`), a React + Three.js expanded board (`game.html`) with automatic 2D Canvas fallback, and a Hono + Devvit Redis server (`src/server/`). Every submitted solve is deterministically replayed on the server through the shared engine before recording scores, fold distributions, leaderboards, streaks, and streak flair (**Crease** at 3 days, **Pleat** at 7, **Origami** at 30).
+- **Daily automation & moderator tools:** A scheduled Devvit task releases each day's seeded board in the subreddit's configured timezone; moderator menu actions cover posting on demand, regenerating a board, skipping a day without breaking streaks, and backfilling dates.
+- **Devvit listing slug:** The game is **Foldline Daily**. Its Devvit listing slug is `contrarian-daily` ([app listing](https://developers.reddit.com/apps/contrarian-daily)), the ID Reddit assigned on initial upload; Reddit slugs cannot be renamed ([details](docs/development.md#devvit-app-name)).
+- **Verification & links:** Exact live Reddit records, multi-account leaderboard scans, and caveats live in [PROOF.md](PROOF.md), [Development](docs/development.md), [Playtest](docs/playtest.md), and [License](LICENSE).

@@ -18,7 +18,13 @@ export function Hud({ controller, progress, soundOn, onToggleSound, onFlip, onHe
         <span className="hud__brand">
           Foldline{controller.info?.kind === 'daily' ? ` · Day ${controller.info.day}` : ''}
         </span>
-        <span className="hud__count num" aria-label={`${controller.folds} folds`}>{controller.folds}</span>
+        <span className="hud__count num" aria-label={`${controller.folds} folds`}>
+          {controller.folds}
+          <span className="hud__unit" aria-hidden="true">
+            {' '}
+            {controller.folds === 1 ? 'fold' : 'folds'}
+          </span>
+        </span>
         {puzzle && <span className="hud__par">par <span className="num">{puzzle.par}</span></span>}
         <span className="hud__progress">{progress.inPlace} of {progress.total} in place</span>
       </div>

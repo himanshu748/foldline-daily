@@ -281,7 +281,6 @@ export function EndCard({ controller }: { controller: Controller }) {
             Streak <b className="num">{streak.current}</b>, best <b className="num">{streak.best}</b>
             {streak.nextTier && (
               <span className="card__muted">
-                {' '}
                 , {streak.nextTier.days - streak.best} {streak.nextTier.days - streak.best === 1 ? 'day' : 'days'} to {streak.nextTier.name}
               </span>
             )}
