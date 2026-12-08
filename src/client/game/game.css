@@ -108,6 +108,41 @@ body,
   height: 22px;
 }
 
+/* Icon plus a short visible word, so judges and new players see what the button does. */
+.icon-btn--labeled {
+  gap: 4px;
+  padding: 0 8px;
+}
+
+.icon-btn__label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.icon-btn__label b {
+  font-weight: 800;
+}
+
+/* On phones the word sits under the icon so the header keeps its width. */
+@media (max-width: 420px) {
+  .icon-btn--labeled {
+    flex-direction: column;
+    gap: 1px;
+    padding: 0 2px;
+  }
+
+  .icon-btn--labeled svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .icon-btn__label {
+    font-size: 0.64rem;
+  }
+}
+
 /* ---------- banners ---------- */
 
 .banner {
