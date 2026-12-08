@@ -391,3 +391,25 @@ test('a stalled initial response cannot hide a saved solve', async ({ page }) =>
     release();
   }
 });
+
+test('undo shows its one-fold cost and the flip control shows which side is up', async ({ page }) => {
+  await page.route('**/api/init', async (route) => {
+    const response = await route.fetch();
+    const init: InitResponse = await response.json();
+    await route.fulfill({ response, json: { ...init, startedAt: null, result: null } });
+  });
+  await page.goto('/src/client/game.html');
+  const undo = page.getByRole('button', { name: 'Undo last fold (costs one fold)' });
+  await expect(undo).toContainText('Undo +1');
+  const flip = page.getByRole('button', { name: 'Flip the view' });
+  await expect(flip).toHaveAttribute('aria-pressed', 'false');
+  await expect(flip).toContainText('Flip');
+  await flip.click();
+  await expect(flip).toHaveAttribute('aria-pressed', 'true');
+  await expect(flip).toContainText('Front');
+  await page.keyboard.press('v');
+  await expect(flip).toHaveAttribute('aria-pressed', 'false');
+  // The header must still fit a phone screen without horizontal scrolling.
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});

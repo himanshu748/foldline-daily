@@ -7,10 +7,11 @@ interface HudProps {
   soundOn: boolean;
   onToggleSound: () => void;
   onFlip: () => void;
+  flipped?: boolean;
   onHelp: () => void;
 }
 
-export function Hud({ controller, progress, soundOn, onToggleSound, onFlip, onHelp }: HudProps) {
+export function Hud({ controller, progress, soundOn, onToggleSound, onFlip, flipped = false, onHelp }: HudProps) {
   const puzzle = controller.puzzle;
   return (
     <header className="hud">
@@ -43,7 +44,7 @@ export function Hud({ controller, progress, soundOn, onToggleSound, onFlip, onHe
           </svg>
         </button>
         <button
-          className="icon-btn"
+          className="icon-btn icon-btn--labeled"
           onClick={() => controller.undo()}
           disabled={controller.folds === 0 || controller.phase !== 'play'}
           aria-label="Undo last fold (costs one fold)"
@@ -59,8 +60,17 @@ export function Hud({ controller, progress, soundOn, onToggleSound, onFlip, onHe
               strokeLinejoin="round"
             />
           </svg>
+          <span className="icon-btn__label" aria-hidden="true">
+            Undo <b>+1</b>
+          </span>
         </button>
-        <button className="icon-btn" onClick={onFlip} aria-label="Flip the view" title="Flip view (V)">
+        <button
+          className="icon-btn icon-btn--labeled"
+          onClick={onFlip}
+          aria-label="Flip the view"
+          aria-pressed={flipped}
+          title={flipped ? 'Viewing the back. Flip to the front (V)' : 'See the back of the paper (V)'}
+        >
           <svg viewBox="0 0 20 20" aria-hidden="true">
             <path
               d="M4 7h9l-2.5-2.5M16 13H7l2.5 2.5"
@@ -71,6 +81,9 @@ export function Hud({ controller, progress, soundOn, onToggleSound, onFlip, onHe
               strokeLinejoin="round"
             />
           </svg>
+          <span className="icon-btn__label" aria-hidden="true">
+            {flipped ? 'Front' : 'Flip'}
+          </span>
         </button>
         <button
           className="icon-btn"

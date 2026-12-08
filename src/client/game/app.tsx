@@ -53,8 +53,10 @@ export function App() {
       return !on;
     });
 
+  const [flipped, setFlipped] = useState(false);
   const flipView = () => {
     sceneRef.current?.flip();
+    setFlipped((value) => !value);
     window.dispatchEvent(new Event('foldline:viewchange'));
   };
 
@@ -107,7 +109,7 @@ export function App() {
 
   return (
     <div className="game">
-      <Hud controller={controller} progress={progress} soundOn={soundOn} onToggleSound={toggleSound} onFlip={flipView} onHelp={openHelp} />
+      <Hud controller={controller} progress={progress} soundOn={soundOn} onToggleSound={toggleSound} onFlip={flipView} flipped={flipped} onHelp={openHelp} />
       {controller.practice && controller.phase === 'play' && <p className="banner">Practice run: your score is safe.</p>}
       {controller.stale && (
         <p className="banner banner--warn">
