@@ -97,11 +97,9 @@ body {
 }
 
 .launch__line {
-  overflow: hidden;
   color: var(--mat-tick);
   font-size: var(--t-sm);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.3;
 }
 
 .launch__line b {

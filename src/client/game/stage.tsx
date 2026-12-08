@@ -46,6 +46,7 @@ export function Stage({ controller, sceneRef, onProgress }: StageProps) {
         colors: { paper: paperColor(info.tier), back: CREAM, ink: INK },
         reducedMotion,
         onCommit: (index, angle) => controller.fold(index, angle),
+        onSelect: (index) => controller.selectHinge(index),
       });
       sceneRef.current = scene;
       onProgress(scene.inPlaceCount(), scene.movableCount);
@@ -146,14 +147,17 @@ export function Stage({ controller, sceneRef, onProgress }: StageProps) {
       {fallback && <p className="stage__fallback-note" role="status">2D view. Use the fold buttons or arrow keys.</p>}
       {controller.phase === 'play' &&
         hingePositions.map(({ index, x, y }) => (
-          <span
+          <button
             key={index}
+            type="button"
+            tabIndex={-1}
             className={`stage__hinge${index === controller.selectedHinge ? ' stage__hinge--selected' : ''}`}
             style={{ left: x, top: y }}
             aria-hidden="true"
+            onClick={() => controller.selectHinge(index)}
           >
             {index}
-          </span>
+          </button>
         ))}
       {showHand && handPos && (
         <div
